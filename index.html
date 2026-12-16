@@ -97,29 +97,6 @@
         pointer-events: none;
         background: radial-gradient(ellipse 120% 90% at 50% 45%, transparent 55%, rgba(0,0,0,.55) 100%);
       }
-      /* one-time hint for the hidden controls; fades away on its own */
-      #gestureHint {
-        position: fixed;
-        left: 50%;
-        bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 26px);
-        transform: translate(-50%, 8px);
-        z-index: 2;
-        padding: 7px 16px;
-        border-radius: 999px;
-        border: 1px solid rgba(255, 190, 215, .22);
-        background: rgba(30, 6, 19, .45);
-        color: rgba(255, 220, 235, .75);
-        font-size: 12px;
-        letter-spacing: .18em;
-        text-indent: .18em;
-        white-space: nowrap;
-        pointer-events: none;
-        opacity: 0;
-        transition: opacity .8s ease, transform .8s ease;
-        backdrop-filter: blur(6px);
-        -webkit-backdrop-filter: blur(6px);
-      }
-      #gestureHint.on { opacity: 1; transform: translate(-50%, 0); }
       header {
         position: fixed;
         top: 0; left: 0; right: 0;
@@ -577,7 +554,7 @@
       }
       @media (prefers-reduced-motion: reduce) {
         body.opened header { animation: none; }
-        .bar, #bgShade, #gestureHint { transition: none; }
+        .bar, #bgShade { transition: none; }
         .bgSlide { animation: none !important; }
         .envScene, #sealBtn::after { animation: none; }
         .envFlap, .envLetter, #sealBtn, .envelope, #envelopeCover, .envScene, #letterCard { transition-duration: .15s; transition-delay: 0s; }
@@ -595,7 +572,6 @@
     <div id="bgShade" aria-hidden="true"></div>
     <canvas id="scene" aria-label="可以拖动旋转的 3D 圣诞树"></canvas>
     <div class="vignette"></div>
-    <div id="gestureHint" aria-hidden="true">双指双击 · 显示按钮</div>
     <header>
       <h1>友谊 地久天长</h1>
       <p>愿友谊长青 · 圣诞快乐</p>
@@ -1420,13 +1396,9 @@
            never do, so rotating the tree can't trigger them by accident);
            on desktop a mouse double-click does the same. */
         var bar = document.querySelector('.bar');
-        var gestureHint = document.getElementById('gestureHint');
         var controlsTimer = 0;
-        var hintDone = false;
         function hideControls() { bar.classList.remove('show'); }
         function showControls() {
-          hintDone = true;
-          gestureHint.classList.remove('on');
           bar.classList.add('show');
           clearTimeout(controlsTimer);
           controlsTimer = setTimeout(hideControls, 4500);
@@ -1448,15 +1420,6 @@
           else if (e.key === 'Escape') hideControls();
         });
 
-        // one-time hint, after the intro settles, then it fades for good;
-        // the clock starts when the envelope is opened, not on page load
-        if (!window.matchMedia('(pointer: coarse)').matches) {
-          gestureHint.textContent = '双击画面 · 显示按钮';
-        }
-        function scheduleGestureHint() {
-          setTimeout(function () { if (!hintDone) gestureHint.classList.add('on'); }, reduced ? 1200 : 5200);
-          setTimeout(function () { gestureHint.classList.remove('on'); hintDone = true; }, reduced ? 5600 : 9800);
-        }
 
         // two-finger double tap detection (pinch-zoom movement disqualifies)
         var touchPts = new Map();
@@ -2192,13 +2155,11 @@
             coverOpened = true;
             introClockStart = nowSec() + (reduced ? 0 : 0.15);
             startMusic();
-            scheduleGestureHint();
           }
         };
         if (envState.entered) {
           enteredEarly = true;
           startMusic();
-          scheduleGestureHint();
         } else if (envState.opened) {
           startMusic();
         }
